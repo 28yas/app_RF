@@ -1,0 +1,46 @@
+const express = require('express');
+const cors = require('cors');
+const morgan = require('morgan');
+
+const usersRouter = require('./routes/userRoutes');
+const authRouter = require('./routes/authRoutes');
+const roleRoutes = require("./routes/roleRoutes");
+
+const createApp = () => {
+  const app = express();
+
+  // Middlewares
+  app.use(morgan('dev'));
+  
+  // ✅ CORS configuré pour le frontend sur port 5173
+  app.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true
+  }));
+  
+  app.use(express.json());
+
+  // Routes
+  app.use('/api/users', usersRouter);
+  app.use('/api/auth', authRouter);
+  app.use("/api/roles", roleRoutes);
+
+  // Health check
+  app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
+  // 404 handler
+  app.use((req, res, next) => {
+    res.status(404).json({ error: 'Not Found' });
+  });
+
+  // Error handler
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  });
+
+  return app;
+};
+
+module.exports = createApp;
